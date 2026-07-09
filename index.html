@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cálculo Diferencial · La Derivada y sus Aplicaciones</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Literata:ital,opsz,wght@0,18..144,400;0,18..144,500;0,18..144,600;0,18..144,700;1,18..144,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+<style>
+  :root{
+    --bg:#1e3b30;
+    --bg-deep:#16291f;
+    --panel:#234436;
+    --rule: rgba(242,237,224,0.16);
+    --rule-strong: rgba(242,237,224,0.32);
+    --chalk:#f2ede0;
+    --chalk-dim:#cfd8ca;
+    --chalk-yellow:#f0c860;
+    --chalk-blue:#8ecae6;
+    --chalk-pink:#e69aa0;
+    --chalk-green:#a8d5ba;
+    --max-w: 780px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.035), transparent 45%),
+      radial-gradient(ellipse at 80% 100%, rgba(255,255,255,0.03), transparent 50%),
+      var(--bg);
+    color:var(--chalk);
+    font-family:'Literata', Georgia, serif;
+    font-size:17px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* chalk dust texture */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:0.05;
+    background-image:
+      radial-gradient(circle at 12% 22%, #fff 0.5px, transparent 0.5px),
+      radial-gradient(circle at 68% 5%, #fff 0.5px, transparent 0.5px),
+      radial-gradient(circle at 40% 80%, #fff 0.5px, transparent 0.5px),
+      radial-gradient(circle at 88% 60%, #fff 0.5px, transparent 0.5px),
+      radial-gradient(circle at 55% 45%, #fff 0.5px, transparent 0.5px);
+    background-size: 300px 300px;
+    z-index:1;
+  }
+
+  ::selection{ background: var(--chalk-yellow); color:#1e3b30; }
+
+  a{ color: var(--chalk-blue); }
+
+  h1,h2,h3{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    color:var(--chalk);
+    letter-spacing:0.01em;
+    line-height:1.15;
+  }
+
+  /* ---------- Hero ---------- */
+  header.hero{
+    position:relative;
+    padding: 5.5rem 1.5rem 4rem;
+    text-align:center;
+    border-bottom:1px solid var(--rule);
+    overflow:hidden;
+  }
+  header.hero .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--chalk-yellow);
+    opacity:0.9;
+  }
+  header.hero h1{
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    margin: 0.6rem auto 0.4rem;
+    max-width: 780px;
+  }
+  header.hero p.sub{
+    font-family:'Literata', serif;
+    font-style:italic;
+    color: var(--chalk-dim);
+    font-size:1.05rem;
+    margin:0.3rem 0 0;
+  }
+  header.hero .date{
+    margin-top:1.4rem;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    color: var(--chalk-dim);
+    opacity:0.7;
+  }
+  .chalk-underline{
+    display:block;
+    width:220px;
+    height:14px;
+    margin:0.9rem auto 0;
+    opacity:0.85;
+  }
+
+  /* ---------- Layout ---------- */
+  main{
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+    position:relative;
+    z-index:2;
+  }
+
+  nav.toc{
+    max-width: var(--max-w);
+    margin: 3rem auto 0;
+    padding: 1.4rem 1.6rem;
+    border: 1px dashed var(--rule-strong);
+    border-radius: 3px;
+    background: rgba(0,0,0,0.12);
+  }
+  nav.toc h2{
+    font-size:1.5rem;
+    margin:0 0 0.7rem;
+    color:var(--chalk-yellow);
+  }
+  nav.toc ol{
+    list-style:none;
+    margin:0; padding:0;
+    counter-reset: toc;
+  }
+  nav.toc li{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.86rem;
+    padding:0.28rem 0;
+    color: var(--chalk-dim);
+  }
+  nav.toc li a{
+    color:var(--chalk-dim);
+    text-decoration:none;
+    border-bottom:1px dotted transparent;
+  }
+  nav.toc li a:hover{ color:var(--chalk); border-bottom-color: var(--chalk-blue); }
+  nav.toc li.sub{ padding-left:1.4rem; opacity:0.85; }
+  nav.toc li .n{ color:var(--chalk-yellow); margin-right:0.5rem; }
+
+  section{
+    margin-top: 4.2rem;
+    scroll-margin-top: 2rem;
+  }
+
+  h2.section-title{
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    display:flex;
+    align-items:baseline;
+    gap:0.6rem;
+    margin-bottom:0.3rem;
+  }
+  h2.section-title .idx{
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.1rem;
+    color: var(--chalk-yellow);
+    -webkit-text-fill-color:initial;
+  }
+  h3.subsection-title{
+    font-size:1.6rem;
+    color: var(--chalk-blue);
+    margin: 2.2rem 0 0.6rem;
+  }
+  h3.subsection-title .idx{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.95rem;
+    color: var(--chalk-yellow);
+  }
+
+  p{ margin: 0.9rem 0; color: var(--chalk); }
+  p.lead{ color: var(--chalk-dim); }
+
+  .katex-display{ margin: 1.4rem 0; overflow-x:auto; overflow-y:hidden; padding:0.2rem 0;}
+  .katex{ color: var(--chalk) !important; font-size:1.08em; }
+
+  .formula-box{
+    border-left: 3px solid var(--chalk-yellow);
+    background: rgba(240,200,96,0.06);
+    padding: 0.9rem 1.2rem;
+    margin: 1.3rem 0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* chalk squiggle divider */
+  .squiggle{
+    width:100%;
+    height:22px;
+    margin: 2.6rem 0;
+    opacity:0.5;
+  }
+
+  /* ---------- Interactive widgets ---------- */
+  .widget{
+    margin: 1.8rem 0 2.2rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));
+    overflow:hidden;
+  }
+  .widget-head{
+    padding: 0.9rem 1.2rem 0.7rem;
+    border-bottom: 1px dashed var(--rule);
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:0.4rem;
+  }
+  .widget-head .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--chalk-yellow);
+    opacity:0.85;
+  }
+  .widget-body{
+    display:grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0;
+  }
+  @media (max-width: 620px){
+    .widget-body{ grid-template-columns: 1fr; }
+  }
+  .widget-graph{
+    padding: 0.8rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(0,0,0,0.15);
+  }
+  .widget-graph svg{ width:100%; height:auto; display:block; }
+  .widget-controls{
+    padding: 1.1rem 1.3rem;
+    display:flex;
+    flex-direction:column;
+    gap:0.9rem;
+    justify-content:center;
+    border-left:1px dashed var(--rule);
+  }
+  @media (max-width: 620px){
+    .widget-controls{ border-left:none; border-top:1px dashed var(--rule); }
+  }
+  .widget-controls label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    color: var(--chalk-dim);
+    display:flex;
+    justify-content:space-between;
+  }
+  .widget-controls input[type=range]{
+    width:100%;
+    accent-color: var(--chalk-yellow);
+    margin-top:0.35rem;
+  }
+  .readout{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.86rem;
+    line-height:1.9;
+    color: var(--chalk);
+    background: rgba(0,0,0,0.18);
+    border-radius:4px;
+    padding:0.7rem 0.85rem;
+  }
+  .readout .row{ display:flex; justify-content:space-between; gap:0.6rem; }
+  .readout .k{ color: var(--chalk-dim); }
+  .readout .v{ color: var(--chalk-yellow); font-weight:600; }
+  .tag{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.74rem;
+    padding:0.18rem 0.55rem;
+    border-radius: 999px;
+    border:1px solid currentColor;
+  }
+  .tag.up{ color: var(--chalk-green); }
+  .tag.down{ color: var(--chalk-pink); }
+  .tag.flat{ color: var(--chalk-dim); }
+
+  /* svg helpers */
+  .grid-line{ stroke: rgba(242,237,224,0.12); stroke-width:1; }
+  .axis{ stroke: rgba(242,237,224,0.55); stroke-width:1.3; }
+  .curve{ stroke: var(--chalk); stroke-width:2.4; fill:none; stroke-linecap:round; }
+  .secant{ stroke: var(--chalk-pink); stroke-width:1.8; stroke-dasharray:6 5; }
+  .tangent{ stroke: var(--chalk-blue); stroke-width:2; stroke-dasharray:3 4; opacity:0.85;}
+  .pt{ fill: var(--chalk-yellow); stroke: var(--bg-deep); stroke-width:1.2; }
+  .pt-fixed{ fill: var(--chalk-blue); stroke: var(--bg-deep); stroke-width:1.2; }
+  .svg-label{ font-family:'JetBrains Mono', monospace; font-size:11px; fill: var(--chalk-dim); }
+
+  /* ---------- Table ---------- */
+  table.crit-table{
+    width:100%;
+    border-collapse: collapse;
+    margin: 1.4rem 0;
+    font-size: 0.94rem;
+  }
+  table.crit-table th, table.crit-table td{
+    border: 1px solid var(--rule-strong);
+    padding: 0.6rem 0.8rem;
+    text-align:left;
+  }
+  table.crit-table th{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.74rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color: var(--chalk-yellow);
+    background: rgba(0,0,0,0.15);
+  }
+
+  /* ---------- Exercise block ---------- */
+  .exercise{
+    border:1px solid var(--rule-strong);
+    border-radius:6px;
+    padding: 1.4rem 1.5rem;
+    background: rgba(0,0,0,0.14);
+    margin: 1.6rem 0;
+  }
+  .exercise h4{
+    font-family:'Caveat', cursive;
+    font-size:1.5rem;
+    margin:0 0 0.4rem;
+    color: var(--chalk-yellow);
+  }
+  .step{ margin: 1.4rem 0; }
+  .step .step-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color: var(--chalk-blue);
+    margin-bottom:0.4rem;
+  }
+
+  footer{
+    text-align:center;
+    padding: 3rem 1.5rem 4rem;
+    color: var(--chalk-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    opacity:0.6;
+  }
+
+  code{
+    font-family:'JetBrains Mono', monospace;
+    background: rgba(0,0,0,0.2);
+    padding:0.1rem 0.35rem;
+    border-radius:3px;
+    font-size:0.9em;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Cursillo IV · SEDPEM</div>
+  <h1>Cálculo Diferencial</h1>
+  <p class="sub">La Derivada y sus Aplicaciones — Apuntes de Clase Basados en Pizarrón</p>
+  <svg class="chalk-underline" viewBox="0 0 220 14"><path d="M4 8 Q 30 2, 55 8 T 105 7 T 155 9 T 216 6" fill="none" stroke="#f0c860" stroke-width="3" stroke-linecap="round"/></svg>
+  <div class="date">9 de julio de 2026</div>
+</header>
+
+<nav class="toc">
+  <h2>Índice</h2>
+  <ol>
+    <li><span class="n">1.</span><a href="#s1">Motivación al cálculo de la pendiente de una recta tangente</a></li>
+    <li><span class="n">2.</span><a href="#s2">Deducción de la definición de derivada a partir de la recta secante</a></li>
+    <li class="sub"><span class="n">2.1</span><a href="#s21">Enfoque por aproximación de un punto x hacia a</a></li>
+    <li class="sub"><span class="n">2.2</span><a href="#s22">Enfoque alternativo mediante un incremento h</a></li>
+    <li><span class="n">3.</span><a href="#s3">Aplicaciones de la derivada</a></li>
+    <li class="sub"><span class="n">3.1</span><a href="#s31">Crecimiento y decrecimiento</a></li>
+    <li class="sub"><span class="n">3.2</span><a href="#s32">Números críticos y criterio de la primera derivada</a></li>
+    <li class="sub"><span class="n">3.3</span><a href="#s33">Concavidad y criterio de la segunda derivada</a></li>
+    <li><span class="n">4.</span><a href="#s4">Ejercicio de optimización del pizarrón</a></li>
+  </ol>
+</nav>
+
+<main>
+
+  <!-- ===================== SECTION 1 ===================== -->
+  <section id="s1">
+    <h2 class="section-title"><span class="idx">01</span> Motivación al cálculo de la pendiente de una recta tangente a una función</h2>
+    <p>En el estudio de las funciones matemáticas, surge históricamente el problema geométrico de determinar la inclinación precisa de una curva en un punto específico. Mientras que para una línea recta la pendiente es constante y fácil de calcular mediante la fórmula estándar:</p>
+
+    <div class="formula-box">\[ m = \frac{y_2 - y_1}{x_2 - x_1} \]</div>
+
+    <p>para una función no lineal (una curva), la pendiente cambia continuamente en cada punto de su trayectoria. La necesidad de medir este cambio instantáneo nos lleva al concepto de <em>recta tangente</em>.</p>
+
+    <p>Determinar la pendiente de la recta tangente es fundamental no solo en la geometría pura, sino también en la física (para hallar la velocidad instantánea a partir de la posición) y en la economía (para calcular costos y beneficios marginales).</p>
+  </section>
+
+  <svg class="squiggle" viewBox="0 0 780 22"><path d="M10 11 Q 60 2, 110 11 T 210 11 T 310 11 T 410 11 T 510 11 T 610 11 T 710 11" fill="none" stroke="#f2ede0" stroke-width="1.5" stroke-linecap="round"/></svg>
+
+  <!-- ===================== SECTION 2 ===================== -->
+  <section id="s2">
+    <h2 class="section-title"><span class="idx">02</span> Deducción de la definición de derivada a partir de la recta secante</h2>
+    <p>Para aproximarnos al concepto de recta tangente en un punto dado, comenzamos trazando una recta secante que corte a la curva en dos puntos distintos: un punto fijo <span>\(P(x, f(x))\)</span> o <span>\(P(a, f(a))\)</span> y un punto cercano <span>\(Q(x+h, f(x+h))\)</span> o <span>\(Q(x, f(x))\)</span>.</p>
+
+    <h3 class="subsection-title" id="s21"><span class="idx">2.1</span> Enfoque por aproximación de un punto x hacia a</h3>
+    <p>Como se muestra en las anotaciones, si deseamos conocer la pendiente en el punto <span>\(x=a\)</span>, tomamos un punto variable <span>\(x\)</span> que se aproxima a <span>\(a\)</span>. La pendiente de la recta secante (<span>\(m_{sec}\)</span>) que pasa por <span>\((a,f(a))\)</span> y <span>\((x,f(x))\)</span> es:</p>
+
+    <div class="formula-box">\[ m_{sec} = \frac{f(x) - f(a)}{x - a} \]</div>
+
+    <p>A medida que el punto <span>\(x\)</span> se acerca infinitamente a <span>\(a\)</span> (<span>\(x \to a\)</span>), la recta secante se transforma en la recta tangente. Por lo tanto, la pendiente de la recta tangente (<span>\(m_{tan}\)</span>) se define mediante el límite:</p>
+
+    <div class="formula-box">\[ f'(a) = \lim_{x \to a} \frac{f(x) - f(a)}{x - a} \]</div>
+
+    <div class="widget" id="widgetA">
+      <div class="widget-head">
+        <span class="label">Figura 1 · interactiva</span>
+        <span class="label" style="color:var(--chalk-dim)">secante → tangente cuando x → a</span>
+      </div>
+      <div class="widget-body">
+        <div class="widget-graph"><svg id="svgA" viewBox="0 0 460 340"></svg></div>
+        <div class="widget-controls">
+          <label>Posición de x <span id="xA-val">5.50</span>
+            <input id="xA" type="range" min="0.2" max="6.8" step="0.02" value="5.5">
+          </label>
+          <div class="readout">
+            <div class="row"><span class="k">a</span><span class="v" id="aA-out">3.00</span></div>
+            <div class="row"><span class="k">x</span><span class="v" id="xA-out">5.50</span></div>
+            <div class="row"><span class="k">m_sec</span><span class="v" id="msecA-out">–</span></div>
+            <div class="row"><span class="k">f '(a)</span><span class="v" id="ftanA-out">0.900</span></div>
+            <div class="row"><span class="k">|x − a|</span><span class="v" id="distA-out">–</span></div>
+          </div>
+          <span class="tag" id="tagA" style="align-self:flex-start">acercando x → a</span>
+        </div>
+      </div>
+    </div>
+    <p class="lead" style="font-size:0.92rem">Arrastra el control para acercar <em>x</em> a <em>a</em> sobre <span>\(f(x)=0.15x^2\)</span>: observa cómo <span>\(m_{sec}\)</span> converge al valor de <span>\(f'(a)\)</span> y la recta secante (rosada) se superpone a la tangente (azul, punteada).</p>
+
+    <h3 class="subsection-title" id="s22"><span class="idx">2.2</span> Enfoque alternativo mediante un incremento h</h3>
+    <p>También podemos denotar la separación entre los dos puntos como un incremento <span>\(h\)</span> (<span>\(h>0\)</span>), de modo que el segundo punto se sitúa en <span>\(x+h\)</span>. En este caso, la pendiente de la recta secante es:</p>
+
+    <div class="formula-box">\[ m_{sec} = \frac{f(x+h) - f(x)}{h} \]</div>
+
+    <p>Haciendo que la distancia <span>\(h\)</span> tienda a cero (<span>\(h \to 0\)</span>), obtenemos la definición formal de la función derivada:</p>
+
+    <div class="formula-box">\[ f'(x) = m_{tan} = \lim_{h \to 0} m_{sec} = \lim_{h \to 0} \frac{f(x+h)-f(x)}{h} \]</div>
+
+    <div class="widget" id="widgetB">
+      <div class="widget-head">
+        <span class="label">Figura 2 · interactiva</span>
+        <span class="label" style="color:var(--chalk-dim)">incremento h → 0</span>
+      </div>
+      <div class="widget-body">
+        <div class="widget-graph"><svg id="svgB" viewBox="0 0 460 340"></svg></div>
+        <div class="widget-controls">
+          <label>Incremento h <span id="hB-val">1.80</span>
+            <input id="hB" type="range" min="-2.5" max="2.5" step="0.02" value="1.8">
+          </label>
+          <div class="readout">
+            <div class="row"><span class="k">x</span><span class="v" id="xB-out">2.00</span></div>
+            <div class="row"><span class="k">x + h</span><span class="v" id="xhB-out">3.80</span></div>
+            <div class="row"><span class="k">h</span><span class="v" id="hB-out">1.80</span></div>
+            <div class="row"><span class="k">m_sec</span><span class="v" id="msecB-out">–</span></div>
+            <div class="row"><span class="k">f '(x)</span><span class="v" id="ftanB-out">0.600</span></div>
+          </div>
+          <span class="tag" id="tagB" style="align-self:flex-start">h ≠ 0</span>
+        </div>
+      </div>
+    </div>
+    <p class="lead" style="font-size:0.92rem">El punto fijo es ahora <span>\(x=2\)</span>; mueve <em>h</em> hacia cero desde cualquier dirección y observa que <span>\(m_{sec} \to f'(x)\)</span> sin importar el signo de <em>h</em>.</p>
+  </section>
+
+  <svg class="squiggle" viewBox="0 0 780 22"><path d="M10 11 Q 60 2, 110 11 T 210 11 T 310 11 T 410 11 T 510 11 T 610 11 T 710 11" fill="none" stroke="#f2ede0" stroke-width="1.5" stroke-linecap="round"/></svg>
+
+  <!-- ===================== SECTION 3 ===================== -->
+  <section id="s3">
+    <h2 class="section-title"><span class="idx">03</span> Aplicaciones de la derivada</h2>
+    <p>La derivada nos provee de herramientas analíticas muy potentes para estudiar el comportamiento de las funciones.</p>
+
+    <h3 class="subsection-title" id="s31"><span class="idx">3.1</span> Crecimiento y decrecimiento</h3>
+    <p>Si <span>\(f'(x) > 0\)</span> para todo <span>\(x\)</span> en un intervalo <span>\(I \implies f\)</span> es <strong>creciente</strong> en <span>\(I\)</span>.</p>
+    <p>Si <span>\(f'(x) < 0\)</span> para todo <span>\(x\)</span> en un intervalo <span>\(I \implies f\)</span> es <strong>decreciente</strong> en <span>\(I\)</span>.</p>
+
+    <h3 class="subsection-title" id="s32"><span class="idx">3.2</span> Números críticos y criterio de la primera derivada</h3>
+    <p>Un valor <span>\(x^{*}\)</span> en el dominio de <span>\(f\)</span> es un <strong>número crítico</strong> si <span>\(f'(x^{*})=0\)</span> o si <span>\(f'(x^{*})\)</span> no existe. En estos puntos, la función puede presentar un máximo local, un mínimo local o un punto de inflexión/silla.</p>
+
+    <h3 class="subsection-title" id="s33"><span class="idx">3.3</span> Concavidad y criterio de la segunda derivada</h3>
+    <p>La segunda derivada <span>\(f''(x)\)</span> nos indica la concavidad de la curva y permite clasificar los puntos críticos de forma directa. Sea <span>\(x^{*}\)</span> un número crítico tal que <span>\(f'(x^{*})=0\)</span>:</p>
+
+    <table class="crit-table">
+      <thead><tr><th>Condición</th><th>Conclusión</th></tr></thead>
+      <tbody>
+        <tr><td>\( f''(x^{*}) > 0 \)</td><td>\(f(x^{*})\) es un <strong>mínimo local</strong> (cóncava hacia arriba)</td></tr>
+        <tr><td>\( f''(x^{*}) < 0 \)</td><td>\(f(x^{*})\) es un <strong>máximo local</strong> (cóncava hacia abajo)</td></tr>
+        <tr><td>\( f''(x^{*}) = 0 \)</td><td>No se puede concluir nada (analizar el cambio de signo de \(f'\))</td></tr>
+      </tbody>
+    </table>
+
+    <div class="widget" id="widgetC">
+      <div class="widget-head">
+        <span class="label">Figura 3 · interactiva</span>
+        <span class="label" style="color:var(--chalk-dim)">criterio de la 2ª derivada sobre g(x) = −x³ + 3x</span>
+      </div>
+      <div class="widget-body">
+        <div class="widget-graph"><svg id="svgC" viewBox="0 0 460 340"></svg></div>
+        <div class="widget-controls">
+          <label>Posición de x <span id="xC-val">0.00</span>
+            <input id="xC" type="range" min="-2.2" max="2.2" step="0.02" value="0">
+          </label>
+          <div class="readout">
+            <div class="row"><span class="k">g(x)</span><span class="v" id="gC-out">0.000</span></div>
+            <div class="row"><span class="k">g '(x)</span><span class="v" id="gpC-out">3.000</span></div>
+            <div class="row"><span class="k">g ''(x)</span><span class="v" id="gppC-out">0.000</span></div>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap">
+            <span class="tag" id="tagC-mono">–</span>
+            <span class="tag" id="tagC-conc">–</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="lead" style="font-size:0.92rem">Desliza <em>x</em> sobre la curva: la etiqueta izquierda indica si la función crece o decrece según el signo de <em>g'</em>; la etiqueta derecha indica la concavidad según el signo de <em>g''</em>. Los números críticos están marcados en <span style="color:var(--chalk-blue)">x = −1</span> (mínimo) y <span style="color:var(--chalk-blue)">x = 1</span> (máximo).</p>
+  </section>
+
+  <svg class="squiggle" viewBox="0 0 780 22"><path d="M10 11 Q 60 2, 110 11 T 210 11 T 310 11 T 410 11 T 510 11 T 610 11 T 710 11" fill="none" stroke="#f2ede0" stroke-width="1.5" stroke-linecap="round"/></svg>
+
+  <!-- ===================== SECTION 4 ===================== -->
+  <section id="s4">
+    <h2 class="section-title"><span class="idx">04</span> Ejercicio de optimización del pizarrón</h2>
+    <p class="lead">A continuación se transcribe textualmente el ejercicio resuelto en la clase.</p>
+
+    <div class="exercise">
+      <h4>Enunciado del problema</h4>
+      <p>Dada la función de beneficio o comportamiento:</p>
+      <div class="formula-box">\[ B(x) = 30x^2 - x^3 \]</div>
+      <p>en el intervalo cerrado <span>\([0,30]\)</span>. Determinar el valor máximo o mínimo de <span>\(B\)</span> en dicho intervalo.</p>
+
+      <h4 style="margin-top:1.6rem">Solución paso a paso</h4>
+
+      <div class="step">
+        <div class="step-title">1 · Cálculo de los números críticos</div>
+        <p>Derivamos la función e igualamos a cero:</p>
+        <div class="formula-box">\[ B'(x) = 0 \quad\Longrightarrow\quad 60x - 3x^2 = 0 \]</div>
+        <p>Factorizando el término común:</p>
+        <div class="formula-box">\[ 3x(20 - x) = 0 \]</div>
+        <p>Esto nos arroja dos números críticos dentro del intervalo: <span>\(x = 0\)</span> ✓ y <span>\(x = 20\)</span> ✓.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-title">2 · Aplicación del criterio de la segunda derivada</div>
+        <p>Calculamos la segunda derivada de la función:</p>
+        <div class="formula-box">\[ B''(x) = 60 - 6x \]</div>
+        <p>Evaluamos cada número crítico:</p>
+        <div class="formula-box">\[ B''(0) = 60 - 6(0) = 60 > 0 \implies \text{en } x=0 \text{ hay un mínimo} \]</div>
+        <div class="formula-box">\[ B''(20) = 60 - 6(20) = -60 < 0 \implies B(20) \text{ es un máximo} \]</div>
+      </div>
+    </div>
+
+    <div class="widget" id="widgetD">
+      <div class="widget-head">
+        <span class="label">Gráfico del ejercicio · interactivo</span>
+        <span class="label" style="color:var(--chalk-dim)">B(x) = 30x² − x³ en [0,30]</span>
+      </div>
+      <div class="widget-body">
+        <div class="widget-graph"><svg id="svgD" viewBox="0 0 460 340"></svg></div>
+        <div class="widget-controls">
+          <label>Posición de x <span id="xD-val">10.0</span>
+            <input id="xD" type="range" min="0" max="30" step="0.1" value="10">
+          </label>
+          <div class="readout">
+            <div class="row"><span class="k">B(x)</span><span class="v" id="BD-out">2000.0</span></div>
+            <div class="row"><span class="k">B '(x)</span><span class="v" id="BpD-out">300.0</span></div>
+            <div class="row"><span class="k">B ''(x)</span><span class="v" id="BppD-out">0.0</span></div>
+          </div>
+          <span class="tag" id="tagD">—</span>
+        </div>
+      </div>
+    </div>
+    <p class="lead" style="font-size:0.92rem">Mueve <em>x</em> a lo largo del intervalo <span>\([0,30]\)</span>: la recta tangente (azul) muestra el signo de <span>\(B'(x)\)</span>, y al pasar por los números críticos <span>\(x=0\)</span> y <span>\(x=20\)</span> (marcados en amarillo) verás confirmarse el criterio de la segunda derivada.</p>
+  </section>
+
+</main>
+
+<footer>Apuntes de clase · Cursillo IV SEDPEM · transcripción digital del pizarrón, 9 de julio de 2026</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "\\[", right: "\\]", display: true},
+      {left: "\\(", right: "\\)", display: false},
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ]
+  });
+});
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+// generic mapper factory
+function makeMapper(svg, {xMin, xMax, yMin, yMax, margin}){
+  const W = 460, H = 340;
+  const m = margin || {l:44, r:20, t:20, b:36};
+  const plotW = W - m.l - m.r, plotH = H - m.t - m.b;
+  const sx = x => m.l + (x - xMin) / (xMax - xMin) * plotW;
+  const sy = y => m.t + plotH - (y - yMin) / (yMax - yMin) * plotH;
+  return {sx, sy, W, H, m, plotW, plotH};
+}
+
+function drawAxes(svg, mp, {xMin,xMax,yMin,yMax, xStep, yStep, xLabel, yLabel}){
+  svg.innerHTML = "";
+  // grid
+  for (let gx = Math.ceil(xMin/xStep)*xStep; gx <= xMax; gx += xStep){
+    svg.appendChild(el('line', {class:'grid-line', x1:mp.sx(gx), y1:mp.m.t, x2:mp.sx(gx), y2:mp.m.t+mp.plotH}));
+  }
+  for (let gy = Math.ceil(yMin/yStep)*yStep; gy <= yMax; gy += yStep){
+    svg.appendChild(el('line', {class:'grid-line', x1:mp.m.l, y1:mp.sy(gy), x2:mp.m.l+mp.plotW, y2:mp.sy(gy)}));
+  }
+  // axes (x-axis at y=0 if within range, else bottom; y-axis at x=0 if within range, else left)
+  const yAxisX = (xMin <= 0 && xMax >= 0) ? mp.sx(0) : mp.m.l;
+  const xAxisY = (yMin <= 0 && yMax >= 0) ? mp.sy(0) : mp.m.t + mp.plotH;
+  svg.appendChild(el('line', {class:'axis', x1:mp.m.l, y1:xAxisY, x2:mp.m.l+mp.plotW, y2:xAxisY}));
+  svg.appendChild(el('line', {class:'axis', x1:yAxisX, y1:mp.m.t, x2:yAxisX, y2:mp.m.t+mp.plotH}));
+  const lx = el('text', {class:'svg-label', x: mp.m.l+mp.plotW-10, y: xAxisY-6, 'text-anchor':'end'});
+  lx.textContent = xLabel || 'x';
+  svg.appendChild(lx);
+  const ly = el('text', {class:'svg-label', x: yAxisX+8, y: mp.m.t+10});
+  ly.textContent = yLabel || 'y';
+  svg.appendChild(ly);
+}
+
+function drawCurve(svg, mp, f, xMin, xMax, steps){
+  steps = steps || 120;
+  let d = "";
+  for (let i=0;i<=steps;i++){
+    const x = xMin + (xMax-xMin)*i/steps;
+    const y = f(x);
+    d += (i===0 ? "M" : "L") + mp.sx(x).toFixed(2) + "," + mp.sy(y).toFixed(2) + " ";
+  }
+  svg.appendChild(el('path', {class:'curve', d:d}));
+}
+
+/* ---------------- Widget A: x -> a ---------------- */
+(function(){
+  const f = x => 0.15*x*x;
+  const fp = x => 0.30*x;
+  const a = 3;
+  const svg = document.getElementById('svgA');
+  const xMin=-0.5, xMax=7.2, yMin=-0.3, yMax=8;
+  const slider = document.getElementById('xA');
+
+  function render(){
+    const x = parseFloat(slider.value);
+    const mp = makeMapper(svg, {xMin,xMax,yMin,yMax});
+    drawAxes(svg, mp, {xMin,xMax,yMin,yMax, xStep:1, yStep:2, xLabel:'x', yLabel:'f(x)'});
+    drawCurve(svg, mp, f, xMin, xMax);
+
+    // tangent at a (dashed, fixed reference)
+    const slopeA = fp(a);
+    const tx1 = a-2.2, tx2 = a+2.2;
+    svg.appendChild(el('line', {class:'tangent', x1:mp.sx(tx1), y1:mp.sy(f(a)+slopeA*(tx1-a)), x2:mp.sx(tx2), y2:mp.sy(f(a)+slopeA*(tx2-a))}));
+
+    // secant through a and x
+    let msec;
+    if (Math.abs(x-a) > 0.001){
+      msec = (f(x)-f(a))/(x-a);
+      const sx1 = xMin+0.2, sx2 = xMax-0.2;
+      svg.appendChild(el('line', {class:'secant', x1:mp.sx(sx1), y1:mp.sy(f(a)+msec*(sx1-a)), x2:mp.sx(sx2), y2:mp.sy(f(a)+msec*(sx2-a))}));
+    }
+
+    // points
+    svg.appendChild(el('circle', {class:'pt-fixed', cx:mp.sx(a), cy:mp.sy(f(a)), r:5}));
+    svg.appendChild(el('circle', {class:'pt', cx:mp.sx(x), cy:mp.sy(f(x)), r:5}));
+    const la = el('text', {class:'svg-label', x:mp.sx(a)-4, y:mp.sy(f(a))-10, fill:'#8ecae6'}); la.textContent='a'; svg.appendChild(la);
+    const lx_ = el('text', {class:'svg-label', x:mp.sx(x)+6, y:mp.sy(f(x))-8, fill:'#f0c860'}); lx_.textContent='x'; svg.appendChild(lx_);
+
+    document.getElementById('xA-val').textContent = x.toFixed(2);
+    document.getElementById('aA-out').textContent = a.toFixed(2);
+    document.getElementById('xA-out').textContent = x.toFixed(2);
+    document.getElementById('msecA-out').textContent = (msec===undefined ? 'indef.' : msec.toFixed(3));
+    document.getElementById('ftanA-out').textContent = fp(a).toFixed(3);
+    document.getElementById('distA-out').textContent = Math.abs(x-a).toFixed(3);
+    const tag = document.getElementById('tagA');
+    const dist = Math.abs(x-a);
+    if (dist < 0.06){ tag.textContent='x ≈ a  (secante ≈ tangente)'; tag.className='tag up'; }
+    else if (dist < 0.8){ tag.textContent='acercándose'; tag.className='tag flat'; }
+    else { tag.textContent='x lejos de a'; tag.className='tag down'; }
+  }
+  slider.addEventListener('input', render);
+  render();
+})();
+
+/* ---------------- Widget B: h -> 0 ---------------- */
+(function(){
+  const f = x => 0.15*x*x;
+  const fp = x => 0.30*x;
+  const x0 = 2;
+  const svg = document.getElementById('svgB');
+  const xMin=-1, xMax=5.5, yMin=-0.3, yMax=4;
+  const slider = document.getElementById('hB');
+
+  function render(){
+    let h = parseFloat(slider.value);
+    if (Math.abs(h) < 0.03) h = h>=0 ? 0.03 : -0.03;
+    const x1 = x0 + h;
+    const mp = makeMapper(svg, {xMin,xMax,yMin,yMax});
+    drawAxes(svg, mp, {xMin,xMax,yMin,yMax, xStep:1, yStep:1, xLabel:'x', yLabel:'f(x)'});
+    drawCurve(svg, mp, f, xMin, xMax);
+
+    const slope0 = fp(x0);
+    const tx1 = x0-1.8, tx2 = x0+1.8;
+    svg.appendChild(el('line', {class:'tangent', x1:mp.sx(tx1), y1:mp.sy(f(x0)+slope0*(tx1-x0)), x2:mp.sx(tx2), y2:mp.sy(f(x0)+slope0*(tx2-x0))}));
+
+    const msec = (f(x1)-f(x0))/h;
+    const sx1 = xMin+0.2, sx2 = xMax-0.2;
+    svg.appendChild(el('line', {class:'secant', x1:mp.sx(sx1), y1:mp.sy(f(x0)+msec*(sx1-x0)), x2:mp.sx(sx2), y2:mp.sy(f(x0)+msec*(sx2-x0))}));
+
+    svg.appendChild(el('circle', {class:'pt-fixed', cx:mp.sx(x0), cy:mp.sy(f(x0)), r:5}));
+    svg.appendChild(el('circle', {class:'pt', cx:mp.sx(x1), cy:mp.sy(f(x1)), r:5}));
+    const lx0 = el('text', {class:'svg-label', x:mp.sx(x0)-10, y:mp.sy(f(x0))-10, fill:'#8ecae6'}); lx0.textContent='x'; svg.appendChild(lx0);
+    const lx1 = el('text', {class:'svg-label', x:mp.sx(x1)+6, y:mp.sy(f(x1))-8, fill:'#f0c860'}); lx1.textContent='x+h'; svg.appendChild(lx1);
+
+    document.getElementById('hB-val').textContent = h.toFixed(2);
+    document.getElementById('xB-out').textContent = x0.toFixed(2);
+    document.getElementById('xhB-out').textContent = x1.toFixed(2);
+    document.getElementById('hB-out').textContent = h.toFixed(2);
+    document.getElementById('msecB-out').textContent = msec.toFixed(3);
+    document.getElementById('ftanB-out').textContent = fp(x0).toFixed(3);
+    const tag = document.getElementById('tagB');
+    const ah = Math.abs(h);
+    if (ah < 0.08){ tag.textContent='h ≈ 0  (secante ≈ tangente)'; tag.className='tag up'; }
+    else if (ah < 1){ tag.textContent='h pequeño'; tag.className='tag flat'; }
+    else { tag.textContent='h grande'; tag.className='tag down'; }
+  }
+  slider.addEventListener('input', render);
+  render();
+})();
+
+/* ---------------- Widget C: g(x) = -x^3+3x, monotonicity & concavity ---------------- */
+(function(){
+  const g = x => -Math.pow(x,3)+3*x;
+  const gp = x => -3*x*x+3;
+  const gpp = x => -6*x;
+  const svg = document.getElementById('svgC');
+  const xMin=-2.4, xMax=2.4, yMin=-5.6, yMax=5.6;
+  const slider = document.getElementById('xC');
+
+  function render(){
+    const x = parseFloat(slider.value);
+    const mp = makeMapper(svg, {xMin,xMax,yMin,yMax});
+    drawAxes(svg, mp, {xMin,xMax,yMin,yMax, xStep:1, yStep:2, xLabel:'x', yLabel:'g(x)'});
+    drawCurve(svg, mp, g, xMin, xMax);
+
+    // critical points markers
+    [-1,1].forEach(cx=>{
+      svg.appendChild(el('circle', {cx:mp.sx(cx), cy:mp.sy(g(cx)), r:5, fill:'none', stroke:'#8ecae6', 'stroke-width':2}));
+    });
+
+    // tangent line at x
+    const slope = gp(x);
+    const tx1 = x-1, tx2 = x+1;
+    svg.appendChild(el('line', {class:'tangent', x1:mp.sx(tx1), y1:mp.sy(g(x)+slope*(tx1-x)), x2:mp.sx(tx2), y2:mp.sy(g(x)+slope*(tx2-x))}));
+    svg.appendChild(el('circle', {class:'pt', cx:mp.sx(x), cy:mp.sy(g(x)), r:5.5}));
+
+    document.getElementById('xC-val').textContent = x.toFixed(2);
+    document.getElementById('gC-out').textContent = g(x).toFixed(3);
+    document.getElementById('gpC-out').textContent = gp(x).toFixed(3);
+    document.getElementById('gppC-out').textContent = gpp(x).toFixed(3);
+
+    const tagMono = document.getElementById('tagC-mono');
+    const gpv = gp(x);
+    if (Math.abs(gpv) < 0.03){ tagMono.textContent='g\' ≈ 0 (número crítico)'; tagMono.className='tag flat'; }
+    else if (gpv > 0){ tagMono.textContent='creciente (g\' > 0)'; tagMono.className='tag up'; }
+    else { tagMono.textContent='decreciente (g\' < 0)'; tagMono.className='tag down'; }
+
+    const tagConc = document.getElementById('tagC-conc');
+    const gppv = gpp(x);
+    if (Math.abs(gppv) < 0.03){ tagConc.textContent='g\'\' ≈ 0'; tagConc.className='tag flat'; }
+    else if (gppv > 0){ tagConc.textContent='cóncava hacia arriba (mínimo cerca)'; tagConc.className='tag up'; }
+    else { tagConc.textContent='cóncava hacia abajo (máximo cerca)'; tagConc.className='tag down'; }
+  }
+  slider.addEventListener('input', render);
+  render();
+})();
+
+/* ---------------- Widget D: B(x) = 30x^2 - x^3 on [0,30] ---------------- */
+(function(){
+  const B = x => 30*x*x - Math.pow(x,3);
+  const Bp = x => 60*x - 3*x*x;
+  const Bpp = x => 60 - 6*x;
+  const svg = document.getElementById('svgD');
+  const xMin=0, xMax=30, yMin=-300, yMax=4300;
+  const slider = document.getElementById('xD');
+
+  function render(){
+    const x = parseFloat(slider.value);
+    const mp = makeMapper(svg, {xMin,xMax,yMin,yMax});
+    drawAxes(svg, mp, {xMin,xMax,yMin,yMax, xStep:5, yStep:1000, xLabel:'x', yLabel:'B(x)'});
+    drawCurve(svg, mp, B, xMin, xMax);
+
+    // critical point markers
+    [0,20].forEach(cx=>{
+      svg.appendChild(el('circle', {cx:mp.sx(cx), cy:mp.sy(B(cx)), r:5.5, fill:'#f0c860', stroke:'#16291f', 'stroke-width':1.2}));
+    });
+    const l0 = el('text', {class:'svg-label', x:mp.sx(0)+4, y:mp.sy(B(0))-8, fill:'#f0c860'}); l0.textContent='mín (x=0)'; svg.appendChild(l0);
+    const l20 = el('text', {class:'svg-label', x:mp.sx(20)-40, y:mp.sy(B(20))-10, fill:'#f0c860'}); l20.textContent='máx (x=20)'; svg.appendChild(l20);
+
+    // tangent at x
+    const slope = Bp(x);
+    const tx1 = Math.max(xMin, x-4), tx2 = Math.min(xMax, x+4);
+    svg.appendChild(el('line', {class:'tangent', x1:mp.sx(tx1), y1:mp.sy(B(x)+slope*(tx1-x)), x2:mp.sx(tx2), y2:mp.sy(B(x)+slope*(tx2-x))}));
+    svg.appendChild(el('circle', {class:'pt', cx:mp.sx(x), cy:mp.sy(B(x)), r:5.5}));
+
+    document.getElementById('xD-val').textContent = x.toFixed(1);
+    document.getElementById('BD-out').textContent = B(x).toFixed(1);
+    document.getElementById('BpD-out').textContent = Bp(x).toFixed(1);
+    document.getElementById('BppD-out').textContent = Bpp(x).toFixed(1);
+
+    const tag = document.getElementById('tagD');
+    const bpv = Bp(x);
+    if (Math.abs(x-0)<0.15 || Math.abs(x-20)<0.15){
+      tag.textContent = Math.abs(x-0)<0.15 ? 'x=0 → mínimo (B\'\'>0)' : 'x=20 → máximo (B\'\'<0)';
+      tag.className='tag flat';
+    } else if (bpv>0){ tag.textContent='B creciente'; tag.className='tag up'; }
+    else { tag.textContent='B decreciente'; tag.className='tag down'; }
+  }
+  slider.addEventListener('input', render);
+  render();
+})();
+</script>
+
+</body>
+</html>
